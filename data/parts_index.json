@@ -1,0 +1,74 @@
+[
+  {
+    "name": "jant_01_dy_gunmetal",
+    "category": "jant",
+    "path": "data/clean_parts/jant_01_dy_gunmetal.png",
+    "mean_h": 106.3958509023444,
+    "mean_s": 12.239950525664812,
+    "mean_v": 125.70455950975432,
+    "edge_density": 0.2669
+  },
+  {
+    "name": "jant_02_dy_fume",
+    "category": "jant",
+    "path": "data/clean_parts/jant_02_dy_fume.png",
+    "mean_h": 102.83645244498106,
+    "mean_s": 12.036551232094835,
+    "mean_v": 128.69491246364086,
+    "edge_density": 0.2604
+  },
+  {
+    "name": "jant_03_dy_gumus",
+    "category": "jant",
+    "path": "data/clean_parts/jant_03_dy_gumus.png",
+    "mean_h": 85.15787079162875,
+    "mean_s": 4.13689212415327,
+    "mean_v": 200.8981397229805,
+    "edge_density": 0.2219
+  },
+  {
+    "name": "jant_04_kormetal_gumus",
+    "category": "jant",
+    "path": "data/clean_parts/jant_04_kormetal_gumus.png",
+    "mean_h": 46.50330124489693,
+    "mean_s": 5.37986996623154,
+    "mean_v": 173.39100851771585,
+    "edge_density": 0.2451
+  },
+  {
+    "name": "jant_05_kormetal_siyah",
+    "category": "jant",
+    "path": "data/clean_parts/jant_05_kormetal_siyah.png",
+    "mean_h": 69.71248971918693,
+    "mean_s": 15.525790153918459,
+    "mean_v": 86.60891787099048,
+    "edge_density": 0.2617
+  },
+  {
+    "name": "jant_06_siyah_elmas",
+    "category": "jant",
+    "path": "data/clean_parts/jant_06_siyah_elmas.png",
+    "mean_h": 60.83420074349442,
+    "mean_s": 15.288475836431227,
+    "mean_v": 78.65935563816605,
+    "edge_density": 0.2628
+  },
+  {
+    "name": "jant_07_gumus_aerodinamik",
+    "category": "jant",
+    "path": "data/clean_parts/jant_07_gumus_aerodinamik.png",
+    "mean_h": 85.14351964852331,
+    "mean_s": 4.091042226019038,
+    "mean_v": 199.8713692946058,
+    "edge_density": 0.2262
+  },
+  {
+    "name": "jant_08_siyah_turbor",
+    "category": "jant",
+    "path": "data/clean_parts/jant_08_siyah_turbor.png",
+    "mean_h": 26.852133313465455,
+    "mean_s": 11.465802413947252,
+    "mean_v": 96.46833556846968,
+    "edge_density": 0.2266
+  }
+]
