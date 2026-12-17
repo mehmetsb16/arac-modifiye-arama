@@ -7,29 +7,29 @@ ANGLE_PRESETS = {
     "sag_profil": {
         "label": "Sağ Profil",
         "wheels": [
-            {"cx": 0.245, "cy": 0.705, "rx": 0.066, "ry": 0.115, "angle": 0.0},
-            {"cx": 0.755, "cy": 0.705, "rx": 0.066, "ry": 0.115, "angle": 0.0},
+            {"cx": 0.245, "cy": 0.705, "rx": 0.064, "ry": 0.112, "angle": 0.0},
+            {"cx": 0.755, "cy": 0.705, "rx": 0.064, "ry": 0.112, "angle": 0.0},
         ],
-        "spoiler": {"cx": 0.855, "cy": 0.435, "width_ratio": 0.12, "tilt": -8.0},
+        "spoiler": {"cx": 0.855, "cy": 0.455, "width_ratio": 0.11, "tilt": -6.0},
         "window_poly": [
-            (0.35, 0.46),
+            (0.35, 0.47),
             (0.47, 0.34),
             (0.67, 0.35),
-            (0.75, 0.46),
+            (0.75, 0.47),
         ],
     },
     "sol_profil": {
         "label": "Sol Profil",
         "wheels": [
-            {"cx": 0.245, "cy": 0.705, "rx": 0.066, "ry": 0.115, "angle": 0.0},
-            {"cx": 0.755, "cy": 0.705, "rx": 0.066, "ry": 0.115, "angle": 0.0},
+            {"cx": 0.245, "cy": 0.705, "rx": 0.064, "ry": 0.112, "angle": 0.0},
+            {"cx": 0.755, "cy": 0.705, "rx": 0.064, "ry": 0.112, "angle": 0.0},
         ],
-        "spoiler": {"cx": 0.145, "cy": 0.435, "width_ratio": 0.12, "tilt": 8.0},
+        "spoiler": {"cx": 0.855, "cy": 0.455, "width_ratio": 0.11, "tilt": -6.0},
         "window_poly": [
-            (0.25, 0.46),
+            (0.25, 0.47),
             (0.33, 0.35),
             (0.53, 0.34),
-            (0.65, 0.46),
+            (0.65, 0.47),
         ],
     },
     "on_capraz": {
@@ -38,7 +38,7 @@ ANGLE_PRESETS = {
             {"cx": 0.275, "cy": 0.715, "rx": 0.056, "ry": 0.102, "angle": -6.0},
             {"cx": 0.765, "cy": 0.675, "rx": 0.043, "ry": 0.080, "angle": -5.0},
         ],
-        "spoiler": {"cx": 0.86, "cy": 0.42, "width_ratio": 0.11, "tilt": -6.0},
+        "spoiler": {"cx": 0.86, "cy": 0.44, "width_ratio": 0.10, "tilt": -5.0},
         "window_poly": [
             (0.30, 0.47),
             (0.42, 0.34),
@@ -52,12 +52,12 @@ ANGLE_PRESETS = {
             {"cx": 0.235, "cy": 0.675, "rx": 0.043, "ry": 0.080, "angle": 5.0},
             {"cx": 0.725, "cy": 0.715, "rx": 0.056, "ry": 0.102, "angle": 6.0},
         ],
-        "spoiler": {"cx": 0.50, "cy": 0.39, "width_ratio": 0.26, "tilt": 0.0},
+        "spoiler": {"cx": 0.50, "cy": 0.40, "width_ratio": 0.24, "tilt": 0.0},
         "window_poly": [
-            (0.28, 0.46),
+            (0.28, 0.47),
             (0.38, 0.34),
             (0.62, 0.34),
-            (0.72, 0.46),
+            (0.72, 0.47),
         ],
     },
 }
@@ -89,7 +89,6 @@ def _clean_wheel_alpha(wheel_img: np.ndarray) -> np.ndarray:
     cy, cx = h / 2.0, w / 2.0
     dist_norm = np.sqrt(((xx - cx) / max(1.0, w / 2.0)) ** 2 + ((yy - cy) / max(1.0, h / 2.0)) ** 2)
 
-    # Dış kısımdaki çok açık/beyaz zemin kalıntılarını şeffaf yap
     bright_bg = (dist_norm > 0.72) & (gray > 195)
     alpha[bright_bg] = 0
 
@@ -214,7 +213,7 @@ def apply_window_tint(
     tint_percent: int,
     window_poly: list[tuple[float, float]] | None,
 ) -> np.ndarray:
-    """Cam çokgeni içindeki koyu cam tonlarını yumuşak maske ile karartır."""
+    """Cam çokgeni içindeki cam alanını yumuşak geçişle belirgin şekilde karartır."""
     if tint_percent <= 0 or not window_poly:
         return car_bgr.copy()
 
@@ -223,19 +222,22 @@ def apply_window_tint(
 
     poly_mask = np.zeros((h, w), dtype=np.uint8)
     cv2.fillPoly(poly_mask, poly_pts, 255)
-    poly_mask = cv2.GaussianBlur(poly_mask, (17, 17), 0)
+    poly_mask = cv2.GaussianBlur(poly_mask, (15, 15), 0)
 
     gray = cv2.cvtColor(car_bgr, cv2.COLOR_BGR2GRAY)
     hsv = cv2.cvtColor(car_bgr, cv2.COLOR_BGR2HSV)
-    glass_mask = (poly_mask.astype(np.float32) / 255.0) * ((gray < 175) & (hsv[:, :, 1] < 145)).astype(np.float32)
-    glass_mask = cv2.GaussianBlur(glass_mask, (13, 13), 0)
+    glass_region = (poly_mask > 20) & (gray < 235) & (hsv[:, :, 1] < 160)
 
-    strength = min(0.75, max(0.0, tint_percent / 100.0)) * 0.65
-    dark_factor = max(0.25, 1.0 - strength)
+    mask_f = np.zeros((h, w), dtype=np.float32)
+    mask_f[glass_region] = poly_mask[glass_region].astype(np.float32) / 255.0
+    mask_f = cv2.GaussianBlur(mask_f, (11, 11), 0)
+
+    ratio = min(1.0, max(0.0, tint_percent / 100.0))
+    dark_factor = max(0.14, 1.0 - (ratio * 0.78))
 
     out = car_bgr.astype(np.float32)
     darkened = out * dark_factor
-    alpha_3c = (glass_mask * min(0.75, tint_percent / 100.0))[:, :, None]
+    alpha_3c = (mask_f * min(0.92, ratio * 0.95))[:, :, None]
 
     blended = darkened * alpha_3c + out * (1.0 - alpha_3c)
     return np.clip(blended, 0, 255).astype(np.uint8)
